@@ -90,6 +90,17 @@ test('the naive Number() approach is genuinely wrong, not merely risky', () => {
   assert.equal(mod97(iban), 1)
 })
 
+test('refuses input too short for the rotation to mean anything', () => {
+  // The rotation is (i + 4) mod length. Under four characters that is a
+  // rotation by 4 mod length, not the specified move-the-first-four, so the
+  // result would be a confident number for a procedure never performed.
+  for (const short of ['', 'A', 'AB', 'AB1']) {
+    assert.throws(() => mod97(short), RangeError, JSON.stringify(short))
+  }
+
+  assert.equal(mod97('ABCD'), reference('ABCD'), 'four characters is the first valid length')
+})
+
 test('refuses input outside its domain instead of returning a plausible number', () => {
   // A silent wrong remainder is indistinguishable from a real one at the call
   // site, which is why this throws rather than returning something like -82.

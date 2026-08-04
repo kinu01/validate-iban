@@ -174,7 +174,7 @@ mod-97-10 is a published, frozen checksum specification about six lines long. Ta
 ## Development
 
 ```bash
-npm test        # 495 tests, no framework, node:test only
+npm test        # 589 tests, no framework, node:test only
 npm run dev     # wrangler dev, serves GET and POST locally
 npm run deploy  # wrangler deploy
 ```

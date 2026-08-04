@@ -51,6 +51,7 @@ async function readCappedBody(request) {
   const reader = request.body.getReader()
   const chunks = []
   let total = 0
+  let oversized = false
 
   try {
     for (;;) {
@@ -59,8 +60,8 @@ async function readCappedBody(request) {
 
       total += value.byteLength
       if (total > MAX_BODY_BYTES) {
-        await reader.cancel()
-        return problem(413, `Request body is too large. The limit is ${MAX_BODY_BYTES} bytes.`)
+        oversized = true
+        break
       }
 
       chunks.push(value)
@@ -77,6 +78,20 @@ async function readCappedBody(request) {
     // This catch still runs, and it still matters for stream errors that do
     // surface here, but it cannot convert that particular case into a 400.
     return problem(400, 'The request body was not received completely.')
+  }
+
+  // Cancelling sits outside the try on purpose, and swallows its own rejection.
+  // Tearing down an already failing stream can itself reject, and if that landed
+  // in the catch above it would turn the 413 we have already decided into a
+  // "your upload was truncated" 400, telling the caller something untrue about
+  // their own request. The size verdict is settled before teardown is attempted.
+  if (oversized) {
+    try {
+      await reader.cancel()
+    } catch {
+      // Teardown of an already-doomed stream is allowed to fail; the verdict stands.
+    }
+    return problem(413, `Request body is too large. The limit is ${MAX_BODY_BYTES} bytes.`)
   }
 
   const body = new Uint8Array(total)

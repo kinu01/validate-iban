@@ -43,6 +43,18 @@ const LETTER_Z = 90
  * @throws {RangeError} if the input contains anything outside A-Z0-9
  */
 export function mod97(iban) {
+  // The rotation below is (i + 4) mod length, which only equals "move the first
+  // four characters to the end" once there are at least four to move. Below
+  // that it rotates by 4 mod length instead and returns a plausible number for
+  // a procedure that was never carried out: mod97('AB1') would give 52 where
+  // the specification gives 23. validateIban never reaches this, because length
+  // is pinned to the country's first, but this function is exported, and
+  // returning a confident wrong number is the exact failure this module exists
+  // to avoid.
+  if (iban.length < 4) {
+    throw new RangeError(`mod97 expects at least 4 characters, received ${iban.length}`)
+  }
+
   let remainder = 0
 
   for (let i = 0; i < iban.length; i++) {

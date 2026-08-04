@@ -29,13 +29,27 @@ test('every declared length matches the length its notation implies', () => {
 })
 
 test('no two countries share an example', () => {
-  // A copy-paste between rows would otherwise pass every other check, since a
-  // duplicated example still validates against whichever country it belongs to.
   const seen = new Map()
   for (const [code, country] of entries) {
     const duplicate = seen.get(country.example)
     assert.equal(duplicate, undefined, `${code} reuses the example from ${duplicate}`)
     seen.set(country.example, code)
+  }
+})
+
+test('no two countries share an account number', () => {
+  // Comparing whole examples is not enough: an example borrowed from another
+  // country and given a new prefix and check digits differs as a string while
+  // still being the same account number underneath. Such a row proves nothing
+  // about its own country, because it was built to satisfy the rules rather
+  // than published under them. This is how a Kuwaiti account number spent a
+  // while masquerading as the Yemeni example.
+  const seen = new Map()
+  for (const [code, country] of entries) {
+    const bban = country.example.slice(4)
+    const duplicate = seen.get(bban)
+    assert.equal(duplicate, undefined, `${code} reuses the account number from ${duplicate}`)
+    seen.set(bban, code)
   }
 })
 
