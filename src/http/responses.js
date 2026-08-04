@@ -3,7 +3,7 @@
  * like, so status codes, headers and body shape are decided in one place.
  */
 
-export const ALLOWED_METHODS = 'GET, HEAD, POST, OPTIONS'
+const ALLOWED_METHODS = 'GET, HEAD, POST, OPTIONS'
 
 /**
  * Permissive CORS, deliberately.
@@ -26,7 +26,15 @@ const SHARED_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
 }
 
-/** A JSON response carrying the shared headers. */
+/**
+ * A JSON response carrying the shared headers.
+ *
+ * Indented rather than minified, on purpose. Every response this function
+ * produces is small (the largest, the documentation object, is under 2 KB), and
+ * the way people meet a function on a marketplace is by curling it, so
+ * readability at the terminal is worth more here than the handful of bytes that
+ * minifying would save.
+ */
 export function json(body, { status = 200, headers = {} } = {}) {
   return new Response(JSON.stringify(body, null, 2), {
     status,

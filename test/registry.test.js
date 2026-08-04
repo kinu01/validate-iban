@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { countries, countryCodes, lookup, MAX_IBAN_LENGTH, patternLength } from '../src/registry/index.js'
+import { countries, lookup, MAX_IBAN_LENGTH, patternLength } from '../src/registry/index.js'
 import { compilePattern, tokenize } from '../src/registry/notation.js'
 import { mod97 } from '../src/checksum.js'
 
@@ -54,7 +54,7 @@ test('no two countries share an account number', () => {
 })
 
 test('country codes are two uppercase letters', () => {
-  for (const code of countryCodes) {
+  for (const [code] of entries) {
     assert.match(code, /^[A-Z]{2}$/)
   }
 })

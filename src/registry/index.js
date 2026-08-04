@@ -41,9 +41,6 @@ export function lookup(code) {
   return entries[code]
 }
 
-/** Every registered country code. */
-export const countryCodes = Object.keys(entries)
-
 /**
  * The longest IBAN any registered country defines, currently 33 (Russia).
  *

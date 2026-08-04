@@ -7,7 +7,7 @@
  */
 
 import { lookup, MAX_IBAN_LENGTH } from './registry/index.js'
-import { mod97 } from './checksum.js'
+import { hasValidChecksum } from './checksum.js'
 
 /** Why a validation failed. Stable strings, safe for a caller to switch on. */
 export const REASONS = {
@@ -148,7 +148,7 @@ export function validateIban(input) {
     )
   }
 
-  if (mod97(iban) !== 1) {
+  if (!hasValidChecksum(iban)) {
     return fail(
       REASONS.INVALID_CHECKSUM,
       'The check digits do not match the account number. This is usually a mistyped or transposed character.',
