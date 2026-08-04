@@ -1,0 +1,6 @@
+name = "validate-iban"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+# No bindings, no secrets, no storage. This Worker is a pure function of its
+# request body, which is why it can sit on the free plan indefinitely.

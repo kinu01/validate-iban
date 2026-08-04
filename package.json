@@ -1,0 +1,25 @@
+{
+  "name": "validate-iban",
+  "version": "1.0.0",
+  "description": "IBAN validator for func.live. ISO 13616 structure plus ISO 7064 mod-97-10 check digits. Zero dependencies.",
+  "type": "module",
+  "main": "src/iban.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  },
+  "keywords": [
+    "iban",
+    "validation",
+    "iso-13616",
+    "iso-7064",
+    "mod-97",
+    "sepa",
+    "banking"
+  ],
+  "license": "MIT"
+}
