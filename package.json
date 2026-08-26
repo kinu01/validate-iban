@@ -1,9 +1,18 @@
 {
-  "name": "validate-iban",
+  "name": "@kinu01/validate-iban",
   "version": "1.0.0",
-  "description": "IBAN validator for func.live. ISO 13616 structure plus ISO 7064 mod-97-10 check digits. Zero dependencies.",
+  "description": "IBAN validator. ISO 13616 structure plus ISO 7064 mod-97-10 check digits. Zero dependencies, runs on Node, Cloudflare Workers and in the browser.",
   "type": "module",
   "main": "src/iban.js",
+  "exports": {
+    ".": "./src/iban.js",
+    "./checksum": "./src/checksum.js",
+    "./registry": "./src/registry/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
   "engines": {
     "node": ">=18"
   },
@@ -15,11 +24,25 @@
   "keywords": [
     "iban",
     "validation",
+    "validator",
     "iso-13616",
     "iso-7064",
     "mod-97",
     "sepa",
-    "banking"
+    "banking",
+    "cloudflare-workers"
   ],
-  "license": "MIT"
+  "author": "Emmanuel S. (https://github.com/kinu01)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kinu01/validate-iban.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kinu01/validate-iban/issues"
+  },
+  "homepage": "https://github.com/kinu01/validate-iban#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }

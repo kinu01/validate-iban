@@ -1,6 +1,25 @@
 # validateIban
 
-An IBAN validator for [func.live](https://www.func.live). Zero runtime dependencies, no API keys, no network calls.
+An IBAN validator. Zero runtime dependencies, no API keys, no network calls. Checks ISO 13616 structure against the published registry for 89 countries, then the ISO 7064 mod-97-10 check digits.
+
+```bash
+npm install @kinu01/validate-iban
+```
+
+```js
+import { validateIban } from '@kinu01/validate-iban'
+
+validateIban('GB29 NWBK 6016 1331 9268 19')
+// { valid: true, countryCode: 'GB', checkDigits: '29',
+//   bban: 'NWBK60161331926819', formatted: 'GB29 NWBK 6016 1331 9268 19' }
+
+validateIban('GB29NWBK60161331926818')
+// { valid: false, reason: 'invalid_checksum', message: '...' }
+```
+
+`validateIban` is a pure function with no platform APIs, so it runs unchanged under Node, in a Cloudflare Workers isolate, and in the browser.
+
+The repository also ships the Workers HTTP wrapper it was written for, deployed as a function on [func.live](https://www.func.live/functions/validateIban):
 
 ```bash
 curl -X POST https://validate-iban.<subdomain>.workers.dev \
@@ -183,17 +202,6 @@ npm run deploy  # wrangler deploy
 
 Tests mirror the source layout: `checksum.test.js` and `registry.test.js` cover the two standards separately, `iban.test.js` covers the pipeline, and `worker.test.js` drives the HTTP layer through `worker.fetch(new Request(...))`, which works in Node 22 without wrangler.
 
-## Submitting to func.live
-
-```bash
-curl -X POST https://api.func.live/functions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $FUNC_TOKEN" \
-  -d '{"url":"https://validate-iban.<subdomain>.workers.dev"}'
-```
-
-Token from [tokens.wakeflow.io](https://tokens.wakeflow.io).
-
 ## Scope, and what was deliberately left out
 
 **No national check digits.** Around seventeen countries layer their own check-digit scheme inside the account number, on top of the ISO one: the Belgian modulo 97, the Spanish two-digit control, the French and Monegasque RIB key, the Italian and San Marinese CIN character, and others. They are not part of ISO 13616 and would need a separate algorithm per country. An IBAN that passes here can still fail its national check.
@@ -203,3 +211,7 @@ Token from [tokens.wakeflow.io](https://tokens.wakeflow.io).
 **No existence checking.** Impossible without a bank or a payment rail. See the disclaimer above.
 
 **No homoglyph transliteration.** Fullwidth and lookalike Unicode characters are rejected rather than folded to their ASCII equivalents, for the reason given in the design notes.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
