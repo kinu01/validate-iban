@@ -10,7 +10,7 @@ import { lookup, MAX_IBAN_LENGTH } from './registry/index.js'
 import { hasValidChecksum } from './checksum.js'
 
 /** Why a validation failed. Stable strings, safe for a caller to switch on. */
-export const REASONS = {
+export const REASONS = /** @type {const} */ ({
   INVALID_TYPE: 'invalid_type',
   EMPTY_INPUT: 'empty_input',
   INVALID_CHARACTERS: 'invalid_characters',
@@ -19,7 +19,28 @@ export const REASONS = {
   INVALID_CHECK_DIGITS: 'invalid_check_digits',
   INVALID_BBAN_STRUCTURE: 'invalid_bban_structure',
   INVALID_CHECKSUM: 'invalid_checksum',
-}
+})
+
+/** One of the `REASONS` values. */
+/** @typedef {typeof REASONS[keyof typeof REASONS]} Reason */
+
+/**
+ * @typedef {object} ValidIbanResult
+ * @property {true} valid
+ * @property {string} countryCode two-letter ISO 3166 code, e.g. "GB"
+ * @property {string} checkDigits the two check digits, e.g. "29"
+ * @property {string} bban the country-specific part after the check digits
+ * @property {string} formatted the IBAN in groups of four, e.g. "GB29 NWBK 6016 1331 9268 19"
+ */
+
+/**
+ * @typedef {object} InvalidIbanResult
+ * @property {false} valid
+ * @property {Reason} reason a stable code to switch on
+ * @property {string} message a human-readable explanation, safe to show to the user
+ */
+
+/** @typedef {ValidIbanResult | InvalidIbanResult} IbanResult */
 
 /** Check digit values the ISO 13616 generation algorithm cannot produce. */
 const IMPOSSIBLE_CHECK_DIGITS = new Set(['00', '01', '99'])
@@ -49,16 +70,29 @@ const CHECK_DIGITS = /^[0-9]{2}$/
  * accepted as a 31-character IBAN. The caller then stores the original input,
  * which no payment rail will parse. Folding lookalikes is guessing at intent,
  * and guessing wrong here pays the wrong account.
+ *
+ * @param {string} input
+ * @returns {string}
  */
 export function normalize(input) {
   return input.replace(/\s+/g, '').replace(/[a-z]/g, (letter) => letter.toUpperCase())
 }
 
-/** Canonical display form: groups of four separated by single spaces. */
+/**
+ * Canonical display form: groups of four separated by single spaces.
+ *
+ * @param {string} iban a normalised IBAN
+ * @returns {string}
+ */
 export function format(iban) {
   return iban.replace(/(.{4})/g, '$1 ').trim()
 }
 
+/**
+ * @param {Reason} reason
+ * @param {string} message
+ * @returns {InvalidIbanResult}
+ */
 function fail(reason, message) {
   return { valid: false, reason, message }
 }
@@ -77,8 +111,7 @@ function fail(reason, message) {
  * the bank or the payment rail knows that.
  *
  * @param {unknown} input raw user input; spaces and lowercase are tolerated
- * @returns {{valid: true, countryCode: string, checkDigits: string, bban: string, formatted: string}
- *          | {valid: false, reason: string, message: string}}
+ * @returns {IbanResult}
  */
 export function validateIban(input) {
   if (typeof input !== 'string') {

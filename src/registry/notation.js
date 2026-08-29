@@ -15,6 +15,9 @@
  * and is rejected rather than quietly treated as fixed.
  */
 
+/** @typedef {'a' | 'n' | 'c'} TokenType */
+
+/** @type {Record<TokenType, string>} */
 const CHARACTER_CLASSES = { a: '[A-Z]', n: '[0-9]', c: '[A-Z0-9]' }
 
 const TOKEN = /(\d+)!([anc])/y
@@ -27,6 +30,8 @@ const TOKEN = /(\d+)!([anc])/y
  * or reject the wrong account numbers. Failing at module load is the only
  * failure mode that cannot ship.
  *
+ * @param {string} notation
+ * @returns {Array<{count: number, type: TokenType}>}
  * @throws {SyntaxError} if the notation is not a complete sequence of tokens
  */
 export function tokenize(notation) {
@@ -41,7 +46,8 @@ export function tokenize(notation) {
       throw new SyntaxError(`Unparsable structure notation at index ${start}: "${notation}"`)
     }
 
-    tokens.push({ count: Number(match[1]), type: match[2] })
+    // The pattern's second group is exactly one of a, n, c, so the cast cannot lie.
+    tokens.push({ count: Number(match[1]), type: /** @type {TokenType} */ (match[2]) })
   }
 
   if (tokens.length === 0) {
@@ -51,7 +57,12 @@ export function tokenize(notation) {
   return tokens
 }
 
-/** Compile the notation into an anchored, exact regular expression. */
+/**
+ * Compile the notation into an anchored, exact regular expression.
+ *
+ * @param {string} notation
+ * @returns {RegExp}
+ */
 export function compilePattern(notation) {
   const source = tokenize(notation)
     .map(({ count, type }) => `${CHARACTER_CLASSES[type]}{${count}}`)
@@ -60,7 +71,12 @@ export function compilePattern(notation) {
   return new RegExp(`^${source}$`)
 }
 
-/** Total characters the notation accounts for. Used to cross-check declared lengths. */
+/**
+ * Total characters the notation accounts for. Used to cross-check declared lengths.
+ *
+ * @param {string} notation
+ * @returns {number}
+ */
 export function patternLength(notation) {
   return tokenize(notation).reduce((total, { count }) => total + count, 0)
 }

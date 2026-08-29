@@ -19,6 +19,28 @@ validateIban('GB29NWBK60161331926818')
 
 `validateIban` is a pure function with no platform APIs, so it runs unchanged under Node, in a Cloudflare Workers isolate, and in the browser.
 
+## TypeScript and CommonJS
+
+Types ship with the package (generated from the JSDoc, so they cannot drift from the code). The result is a discriminated union, so narrowing on `valid` works, and `reason` is a union of the `REASONS` values, so a `switch` on it is exhaustive:
+
+```ts
+import { validateIban, REASONS, type IbanResult, type Reason } from '@kinu01/validate-iban'
+
+const result: IbanResult = validateIban(input)
+if (result.valid) {
+  result.formatted            // string
+} else {
+  const why: Reason = result.reason
+  if (why === REASONS.INVALID_CHECKSUM) { /* ... */ }
+}
+```
+
+CommonJS projects can `require()` it; they get a compiled copy under `dist/cjs` with its own types. ESM projects get the source files directly.
+
+```js
+const { validateIban } = require('@kinu01/validate-iban')
+```
+
 The repository also ships the Workers HTTP wrapper it was written for, deployed as a function on [func.live](https://www.func.live/functions/validateIban):
 
 ```bash

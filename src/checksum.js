@@ -81,7 +81,12 @@ export function mod97(iban) {
   return remainder
 }
 
-/** Whether an IBAN's check digits are consistent with the rest of it. */
+/**
+ * Whether an IBAN's check digits are consistent with the rest of it.
+ *
+ * @param {string} iban an IBAN containing only A-Z and 0-9, already normalised
+ * @returns {boolean}
+ */
 export function hasValidChecksum(iban) {
   return mod97(iban) === 1
 }

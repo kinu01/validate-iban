@@ -1,23 +1,75 @@
 {
   "name": "@kinu01/validate-iban",
-  "version": "1.0.0",
-  "description": "IBAN validator. ISO 13616 structure plus ISO 7064 mod-97-10 check digits. Zero dependencies, runs on Node, Cloudflare Workers and in the browser.",
+  "version": "1.0.1",
+  "description": "IBAN validator. ISO 13616 structure plus ISO 7064 mod-97-10 check digits. Zero dependencies, TypeScript types, ESM and CommonJS. Runs on Node, Cloudflare Workers and in the browser.",
   "type": "module",
-  "main": "src/iban.js",
+  "sideEffects": false,
+  "main": "./dist/cjs/iban.js",
+  "module": "./src/iban.js",
+  "types": "./dist/types/iban.d.ts",
+  "typesVersions": {
+    "*": {
+      "checksum": [
+        "./dist/types/checksum.d.ts"
+      ],
+      "registry": [
+        "./dist/types/registry/index.d.ts"
+      ]
+    }
+  },
   "exports": {
-    ".": "./src/iban.js",
-    "./checksum": "./src/checksum.js",
-    "./registry": "./src/registry/index.js"
+    ".": {
+      "import": {
+        "types": "./dist/types/iban.d.ts",
+        "default": "./src/iban.js"
+      },
+      "require": {
+        "types": "./dist/cjs/iban.d.ts",
+        "default": "./dist/cjs/iban.js"
+      }
+    },
+    "./checksum": {
+      "import": {
+        "types": "./dist/types/checksum.d.ts",
+        "default": "./src/checksum.js"
+      },
+      "require": {
+        "types": "./dist/cjs/checksum.d.ts",
+        "default": "./dist/cjs/checksum.js"
+      }
+    },
+    "./registry": {
+      "import": {
+        "types": "./dist/types/registry/index.d.ts",
+        "default": "./src/registry/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/registry/index.d.ts",
+        "default": "./dist/cjs/registry/index.js"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "src",
-    "README.md"
+    "src/iban.js",
+    "src/checksum.js",
+    "src/registry",
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "test": "node --test test/*.test.js",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build:types": "tsc -p tsconfig.types.json",
+    "build:cjs": "tsc -p tsconfig.cjs.json && node -e \"require('node:fs').writeFileSync('dist/cjs/package.json', JSON.stringify({type:'commonjs'})+'\\n')\"",
+    "build": "npm run clean && npm run build:types && npm run build:cjs",
+    "test:dist": "npm run build && node --test test/cjs.test.cjs",
+    "check": "npm run build && publint && attw --pack .",
+    "prepublishOnly": "npm run check && npm test && node --test test/cjs.test.cjs",
     "dev": "npx wrangler dev",
     "deploy": "npx wrangler deploy"
   },
@@ -30,7 +82,10 @@
     "mod-97",
     "sepa",
     "banking",
-    "cloudflare-workers"
+    "cloudflare-workers",
+    "typescript",
+    "esm",
+    "commonjs"
   ],
   "author": "Emmanuel S. (https://github.com/kinu01)",
   "license": "MIT",
@@ -44,5 +99,10 @@
   "homepage": "https://github.com/kinu01/validate-iban#readme",
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "publint": "^0.3.24",
+    "typescript": "^5.9.3"
   }
 }
